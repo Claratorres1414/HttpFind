@@ -2,26 +2,32 @@ package com.REDES.HttpFind.Services;
 
 import com.REDES.HttpFind.Controllers.ConnectionController;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
 public class ConnectionService {
+    private final PostService postService = new PostService();
+
     public void startServer(int port) throws IOException {
-        try (ServerSocket server = new ServerSocket(port)) {
-            System.out.println("Server started");
+        try {
+            File rootFolder = postService.initRootFolder();
+            try (ServerSocket server = new ServerSocket(port)) {
+                System.out.println("Server started");
 
-            while (true) {
-                Socket client = server.accept();
+                while (true) {
+                    Socket client = server.accept();
 
-                new Thread(() -> {
-                    try {
-                        new ConnectionController().handle(client);
-                        System.out.println("Cliente conectado!!!");
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }).start();
+                    new Thread(() -> {
+                        try {
+                            new ConnectionController(rootFolder).handle(client);
+                            System.out.println("Cliente conectado!!!");
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }).start();
+                }
             }
         } catch (IOException e) {
             System.out.println("Erro ao conectar ao servidor: " + e.getMessage());

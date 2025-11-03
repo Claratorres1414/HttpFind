@@ -9,9 +9,9 @@ public class ConnectionController {
     private final LoadService loadService;
     private final LoadController loadController;
 
-    public ConnectionController(File rootFolder) {
-        this.loadService = new LoadService(rootFolder);
-        this.loadController = new LoadController();
+    public ConnectionController(File rootFolder, File errorFolder) {
+        this.loadService = new LoadService(rootFolder, errorFolder);
+        this.loadController = new LoadController(loadService);
     }
 
     public void handle(Socket client) throws IOException {
@@ -40,19 +40,11 @@ public class ConnectionController {
                 return;
             }
 
-            if (path.equals("/")) path = "/index.html";
-            if (path.startsWith("/")) path = path.substring(1);
-
-            byte[] content = loadService.loadFile(path);
-
-            if (content == null) {
-                sendError(output, 404);
-                return;
+            int response = loadService.verifyFile(path);
+            if (response == 200) {
+                loadController.sendResponse(output, response);
             }
-
-            String mime = loadService.getMimeType(path);
-            loadController.sendResponse(output, content, mime, 200);
-
+            sendError(output, response);
         } catch (IOException e) {
             System.out.println("Erro ao entregar resposta do servidor: " + e.getMessage());
             throw new IOException(e);
@@ -62,7 +54,6 @@ public class ConnectionController {
     }
 
     private void sendError(OutputStream out, int statusCode) throws Exception {
-        String html = "<h1> Erro " + statusCode + "</h1>";
-        loadController.sendResponse(out, html.getBytes(), "text/html", statusCode);
+        loadController.sendResponse(out, statusCode);
     }
 }

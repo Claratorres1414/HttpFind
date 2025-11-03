@@ -36,9 +36,13 @@ public class LoadController {
 
         if (statusCode == 200) {
             loadedContent = loadService.loadFile(path + ".html");
+        }else if(statusCode == 400){
+            loadedContent = loadService.loadErrorFile("400.html");
         }
-        else if (statusCode == 404){
-            loadedContent = loadService.loadErrorFile("404.html"); //tá achando a pasta e o arquivo
+        else if (statusCode == 404) {
+            loadedContent = loadService.loadErrorFile("404.html");
+        }else if(statusCode == 505){
+            loadedContent = loadService.loadErrorFile("505.html");
         }else{
             return;
         }

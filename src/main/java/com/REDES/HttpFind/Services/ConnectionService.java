@@ -13,6 +13,7 @@ public class ConnectionService {
     public void startServer(int port) throws IOException {
         try {
             File rootFolder = postService.initRootFolder();
+            File errorFolder = new File("resources");
             try (ServerSocket server = new ServerSocket(port)) {
                 System.out.println("Server started");
 
@@ -21,7 +22,7 @@ public class ConnectionService {
 
                     new Thread(() -> {
                         try {
-                            new ConnectionController(rootFolder).handle(client);
+                            new ConnectionController(rootFolder, errorFolder).handle(client);
                             System.out.println("Cliente conectado!!!");
                         } catch (IOException e) {
                             throw new RuntimeException(e);

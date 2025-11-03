@@ -35,7 +35,7 @@ public class LoadService {
         if (path.endsWith(".png")) return "image/png";
         if (path.endsWith(".jpg")) return "image/jpeg";
         if (path.endsWith(".jpeg")) return "image/jpeg";
-        return "application/octet-stream"; // oq é isso?
+        return "application/octet-stream";
     }
 
     public int verifyFile(String path) throws Exception {

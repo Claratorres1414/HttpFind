@@ -11,7 +11,13 @@ public class LoadController {
         this.loadService = loadService;
     }
 
-    public void sendResponse(OutputStream out, int statusCode) throws Exception {
+    public void sendResponse(OutputStream out, String path) throws Exception {
+        if (path == null || path.equals("/")){
+            path = "index";
+        }
+        int statusCode = loadService.verifyFile(path + ".html");
+        byte[] loadedContent;
+
         String statusText = switch(statusCode) {
             case 200 -> "OK";
             case 404 -> "Not Found";
@@ -20,18 +26,16 @@ public class LoadController {
             default -> "Internal Server Error";
         };
 
-        byte[] loadedContent;
-
         System.out.println(statusCode);
 
-        String path = "index.html";
+        String contentType = loadService.getMimeType(path + ".html");
+
         if (statusCode != 200) {
             path = "resources/" + statusCode + ".html";
         }
 
-        String contentType = loadService.getMimeType(path);
         if (statusCode == 200) {
-            loadedContent = loadService.loadFile(path);
+            loadedContent = loadService.loadFile(path + ".html");
         }
         else if (statusCode == 404){
             loadedContent = loadService.loadErrorFile("404.html"); //tá achando a pasta e o arquivo

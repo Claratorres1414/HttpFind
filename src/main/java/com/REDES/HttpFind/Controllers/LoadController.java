@@ -15,7 +15,13 @@ public class LoadController {
         if (path == null || path.equals("/")){
             path = "index";
         }
-        int statusCode = loadService.verifyFile(path + ".html");
+        String dot = "";
+        String[] dotArray = path.split("\\.");
+        if (dotArray.length == 1){
+            dot = ".html";
+        }
+        System.out.println(path + dot);
+        int statusCode = loadService.verifyFile(path + dot);
         byte[] loadedContent;
 
         String statusText = switch(statusCode) {
@@ -28,14 +34,14 @@ public class LoadController {
 
         System.out.println(statusCode);
 
-        String contentType = loadService.getMimeType(path + ".html");
+        String contentType = loadService.getMimeType(path + dot);
 
         if (statusCode != 200) {
             path = "resources/" + statusCode + ".html";
         }
 
         if (statusCode == 200) {
-            loadedContent = loadService.loadFile(path + ".html");
+            loadedContent = loadService.loadFile(path + dot);
         }else if(statusCode == 400){
             loadedContent = loadService.loadErrorFile("400.html");
         }

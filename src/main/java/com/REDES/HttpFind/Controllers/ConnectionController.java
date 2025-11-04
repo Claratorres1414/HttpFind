@@ -1,6 +1,7 @@
 package com.REDES.HttpFind.Controllers;
 
 import com.REDES.HttpFind.Services.LoadService;
+import com.REDES.HttpFind.Services.PostService;
 
 import java.io.*;
 import java.net.Socket;
@@ -8,9 +9,11 @@ import java.net.Socket;
 public class ConnectionController {
     private final LoadService loadService;
     private final LoadController loadController;
+    private final PostService postService;
 
-    public ConnectionController(File rootFolder, File errorFolder) {
-        this.loadService = new LoadService(rootFolder, errorFolder);
+    public ConnectionController(File errorFolder) throws IOException {
+        this.postService = new PostService();
+        this.loadService = new LoadService(postService.initRootFolder(), errorFolder);
         this.loadController = new LoadController(loadService);
     }
 

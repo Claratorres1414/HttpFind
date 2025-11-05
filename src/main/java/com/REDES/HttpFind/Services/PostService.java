@@ -15,7 +15,7 @@ public class PostService {
 
         File indexFile = new File(rootFolder, "index.html");
 
-        String fileListHtml = getFilesList();
+        String fileListHtml = getFilesList(this.rootFolder);
 
         if (!indexFile.exists()) {
             System.out.println("Criando index...");
@@ -42,8 +42,39 @@ public class PostService {
         return rootFolder;
     }
 
-    public String getFilesList() {
-        File[] files = rootFolder.listFiles();
+    public File createIndexFile(File folder){
+        String files = getFilesList(folder);
+        File indexFile = new File(folder, "index.html");
+        System.out.println(indexFile.getAbsolutePath());
+
+        if (!indexFile.exists()) {
+            System.out.println("Criando index...");
+            try (FileWriter fileWriter = new FileWriter(indexFile)) {
+                fileWriter.write("""
+                        <!DOCTYPE html>
+                        <html lang="pt-br">
+                            <head>
+                                <meta charset="utf-8">
+                                <title>HttpFind</title>
+                            </head>
+                            <body>
+                                <h1>HttpFind</h1>
+                                <p>SEJA BEM-VINDO AO MEU SERVIDOR!!!</p>
+                               \s"""
+                        + files +
+                        """
+                            </body>
+                        </html>
+                        """);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return indexFile;
+    }
+
+    public String getFilesList(File folder) {
+        File[] files = folder.listFiles();
 
         StringBuilder response = new StringBuilder("<ul>");
         for (File file : files) {

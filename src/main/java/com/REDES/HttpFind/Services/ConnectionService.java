@@ -22,10 +22,13 @@ public class ConnectionService {
 
                     new Thread(() -> {
                         try {
+                            System.out.println("Cliente conectado: " + client.getInetAddress());
                             new ConnectionController(errorFolder).handle(client);
-                            System.out.println("Cliente conectado!!!");
                         } catch (IOException e) {
+                            System.out.println("Erro de Runtime no ConnectionService: " + e.getMessage());
                             throw new RuntimeException(e);
+                        } finally {
+                            try { client.close(); } catch (IOException ignored) {}
                         }
                     }).start();
                 }

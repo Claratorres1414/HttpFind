@@ -11,47 +11,64 @@ public class LoadController {
         this.loadService = loadService;
     }
 
-    public void sendResponse(OutputStream out, String path) throws Exception {
-        if (path == null || path.equals("/")){
-            path = "index";
+    public void sendResponse(OutputStream out, String realPath) throws Exception {
+        String path = realPath;
+        if (path == null || path.isBlank()) {
+            path += "/index.html";
         }
-        String dot = "";
-        String[] dotArray = path.split("\\.");
-        if (dotArray.length == 1){
-            dot = ".html";
-        }
-        System.out.println(path + dot);
-        int statusCode = loadService.verifyFile(path + dot);
-        byte[] loadedContent;
 
-        String statusText = switch(statusCode) {
+        if (path.endsWith("/")) {
+            path += "index.html";
+        }
+
+        if (!path.contains(".")) {
+            path += ".html";
+        }
+
+        System.out.println("Requested path: " + realPath);
+
+        int statusCode;
+        if (realPath.endsWith("/")) {
+            statusCode = loadService.verifyFile(realPath);
+        } else {
+            statusCode = loadService.verifyFile(path);
+        }
+        byte[] loadedContent = null;
+        String contentType = null;
+
+        if (statusCode == 200){
+            loadedContent = loadService.loadFile(path);
+            contentType = loadService.getMimeType(path);
+
+            if (loadedContent == null) {
+                statusCode = 404;
+            }
+        }
+
+        if (statusCode != 200) {
+            String errorFileName = null;
+            switch (statusCode) {
+                case 400 -> errorFileName = "400.html";
+                case 404 -> errorFileName = "404.html";
+                case 505 -> errorFileName = "505.html";
+            }
+
+            if (errorFileName != null){
+                loadService.loadErrorFile(errorFileName, out);
+            } else {
+                String fallBack = "<html><body><h1>" + statusCode + " - Error</h1></body></html>";
+                loadedContent = fallBack.getBytes();
+            }
+            contentType = "text/html";
+        }
+
+        String statusText = switch (statusCode) {
             case 200 -> "OK";
             case 404 -> "Not Found";
             case 400 -> "Bad Request";
             case 505 -> "HTTP Version Not Supported";
             default -> "Internal Server Error";
         };
-
-        System.out.println(statusCode);
-
-        String contentType = loadService.getMimeType(path + dot);
-
-        if (statusCode != 200) {
-            path = "resources/" + statusCode + ".html";
-        }
-
-        if (statusCode == 200) {
-            loadedContent = loadService.loadFile(path + dot);
-        }else if(statusCode == 400){
-            loadedContent = loadService.loadErrorFile("400.html");
-        }
-        else if (statusCode == 404) {
-            loadedContent = loadService.loadErrorFile("404.html");
-        }else if(statusCode == 505){
-            loadedContent = loadService.loadErrorFile("505.html");
-        }else{
-            return;
-        }
 
         String headers = "HTTP/1.1 " + statusCode + " " + statusText + "\r\n" +
                 "Content-Type: " + contentType + "\r\n" +
@@ -60,5 +77,6 @@ public class LoadController {
 
         out.write(headers.getBytes());
         out.write(loadedContent);
+        out.flush();
     }
 }

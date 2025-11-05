@@ -26,11 +26,46 @@ public class ConnectionController {
             OutputStream output = client.getOutputStream();
         ){
             String request = input.readLine();
-            if (request == null) return;
+            if (request == null || request.isBlank()) return;
 
             System.out.println("Requisição: " + request);
 
             String path = request.split(" ")[1];
+
+            String header;
+            while ((header = input.readLine()) != null && !header.isBlank()) {
+                System.out.println("Header: " + header);
+            }
+
+            System.out.println("Requisição: " + request);
+
+            String[] parts = request.split(" ");
+            if (parts.length != 3) {
+                loadService.loadErrorFile("400.html", output);
+                return;
+            }
+
+            String method = parts[0];
+            String version = parts[2];
+            System.out.println("Requisição: " + method + " / " + version);
+
+            if (!method.equals("GET")) {
+                System.out.println("Método HTTP não suportado: " + method);
+                loadService.loadErrorFile("400.html", output);
+                System.out.println(">> Enviando erro: 400 HTTP Bad Request");
+                client.close();
+                System.out.println("Cliente desconectado!!!");
+                return;
+            }
+
+            if (!version.equals("HTTP/1.1")) {
+                System.out.println("Versão HTTP não suportada: " + version);
+                loadService.loadErrorFile("505.html", output);
+                System.out.println(">> Enviando erro: 505 HTTP Version Not Supported");
+                client.close();
+                System.out.println("Cliente desconectado!!!");
+                return;
+            }
 
             loadController.sendResponse(output, path);
         } catch (IOException e) {

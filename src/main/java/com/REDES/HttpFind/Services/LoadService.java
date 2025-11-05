@@ -3,6 +3,7 @@ package com.REDES.HttpFind.Services;
 import com.REDES.HttpFind.Controllers.PostController;
 
 import java.io.File;
+import java.io.OutputStream;
 import java.nio.file.Files;
 
 public class LoadService {
@@ -24,10 +25,9 @@ public class LoadService {
         return Files.readAllBytes(file.toPath());
     }
 
-    public byte[] loadErrorFile(String path) throws Exception {
+    public void loadErrorFile(String path, OutputStream out) throws Exception {
         File file = new File(this.errorDir, path);
-
-        return Files.readAllBytes(file.toPath());
+        out.write(Files.readAllBytes(file.toPath()));
     }
 
     public String getMimeType(String path) {

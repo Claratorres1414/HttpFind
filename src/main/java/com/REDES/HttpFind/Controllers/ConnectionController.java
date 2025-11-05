@@ -10,10 +10,12 @@ public class ConnectionController {
     private final LoadService loadService;
     private final LoadController loadController;
     private final PostService postService;
+    private final PostController postController;
 
     public ConnectionController(File errorFolder) throws IOException {
         this.postService = new PostService();
-        this.loadService = new LoadService(postService.initRootFolder(), errorFolder);
+        this.postController = new PostController();
+        this.loadService = new LoadService(postService.initRootFolder(), errorFolder, postController);
         this.loadController = new LoadController(loadService);
     }
 

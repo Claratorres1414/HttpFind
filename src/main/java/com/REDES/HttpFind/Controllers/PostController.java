@@ -10,4 +10,8 @@ public class PostController {
     public File getRootFolder() throws IOException {
         return postService.initRootFolder();
     }
+
+    public String logPage(){
+        return postService.buildLogsPage();
+    }
 }

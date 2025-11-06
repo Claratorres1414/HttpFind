@@ -1,11 +1,15 @@
 package com.REDES.HttpFind.Services;
 
+import com.REDES.HttpFind.Controllers.LogController;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.List;
 
 public class PostService {
     private final File rootFolder = new File("wwwroot");
+    private final LogController logController = new LogController();
 
     public File initRootFolder() throws IOException {
         if (!rootFolder.exists()) {
@@ -148,5 +152,28 @@ public class PostService {
         }
 
         return getFilesList(folder);
+    }
+
+    public String buildLogsPage() {
+        List<String> logs = logController.getLogs();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("<!DOCTYPE html><html lang='pt-br'><head>")
+                .append("<meta charset='UTF-8'>")
+                .append("<title>Logs do Servidor</title>")
+                .append("<style>")
+                .append("body { font-family: Arial; background: #111; color: #eee; }")
+                .append("h1 { text-align:center; }")
+                .append("pre { background:#222; padding:10px; border-radius:6px; }")
+                .append("</style>")
+                .append("</head><body>")
+                .append("<h1>Logs do Servidor</h1><pre>");
+
+        for (String log : logs) {
+            sb.append(log).append("\n");
+        }
+
+        sb.append("</pre></body></html>");
+        return sb.toString();
     }
 }

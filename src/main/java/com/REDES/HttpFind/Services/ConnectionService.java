@@ -96,6 +96,21 @@ public class ConnectionService {
 
             String path = request.split(" ")[1];
 
+            if (path.startsWith("/files")) {
+                String responseBody = postService.handleFilesRequest(path);
+
+                String headers = "HTTP/1.1 200 OK\r\n" +
+                        "Content-Type: text/html\r\n" +
+                        "Content-Length: " + responseBody.getBytes().length + "\r\n" +
+                        "\r\n";
+
+                output.write(headers.getBytes());
+                output.write(responseBody.getBytes());
+                output.flush();
+                return;
+            }
+
+
             if (path.equals("/")) {
                 path = "/index.html";
             }

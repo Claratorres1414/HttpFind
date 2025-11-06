@@ -43,8 +43,8 @@ public class PostService {
     }
 
     public File createIndexFile(File folder){
-        String files = getFilesList(folder);
         File indexFile = new File(folder, "index.html");
+        String files = getFilesList(folder);
         System.out.println(indexFile.getAbsolutePath());
 
         if (!indexFile.exists()) {
@@ -77,22 +77,25 @@ public class PostService {
         File[] files = folder.listFiles();
 
         StringBuilder response = new StringBuilder("<ul>");
-        for (File file : files) {
-            if (file.isDirectory()) {
-                response.append("<li>[DIR] <a href=\"")
-                        .append(file.getName())
-                        .append("/\">")
-                        .append(file.getName())
-                        .append("</a></li>");
-            } else {
-                response.append("<li><a href=\"")
-                        .append(file.getName())
-                        .append("\">")
-                        .append(file.getName())
-                        .append("</a></li>");
+        if (files != null) {
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    response.append("<li>[DIR] <a href=\"")
+                            .append(file.getName())
+                            .append("/\">")
+                            .append(file.getName())
+                            .append("</a></li>");
+                } else {
+                    response.append("<li><a href=\"")
+                            .append(file.getName())
+                            .append("\">")
+                            .append(file.getName())
+                            .append("</a></li>");
+                }
             }
+            response.append("</ul>");
+            return response.toString();
         }
-        response.append("</ul>");
-        return response.toString();
+        return "<p>No such File yet</p>";
     }
 }

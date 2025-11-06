@@ -1,41 +1,154 @@
 package com.REDES.HttpFind.Services;
 
-import com.REDES.HttpFind.Controllers.ConnectionController;
+import com.REDES.HttpFind.Controllers.LoadController;
+import com.REDES.HttpFind.Controllers.PostController;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 
 public class ConnectionService {
-    private final PostService postService = new PostService();
 
-    public void startServer(int port) throws IOException {
-        try {
-            postService.initRootFolder();
-            File errorFolder = new File("resources");
-            try (ServerSocket server = new ServerSocket(port)) {
-                System.out.println("Server started");
+    private final PostController postController;
+    private final PostService postService;
+    private final LoadController loadController;
+    private final LoadService loadService;
+    private final File rootFolder;
+    private final File errorsFolder;
+    private final ValidationService validationService;
 
-                while (true) {
-                    Socket client = server.accept();
+    public ConnectionService() throws IOException {
+        validationService = new ValidationService();
+        errorsFolder = new File("resources");
+        postController = new PostController();
+        postService = new PostService();
+        rootFolder = postController.getRootFolder();
+        loadService = new LoadService(rootFolder, errorsFolder);
+        loadController = new LoadController(loadService);
+    }
 
-                    new Thread(() -> {
-                        try {
-                            System.out.println("Cliente conectado: " + client.getInetAddress());
-                            new ConnectionController(errorFolder).handle(client);
-                        } catch (IOException e) {
-                            System.out.println("Erro de Runtime no ConnectionService: " + e.getMessage());
-                            throw new RuntimeException(e);
-                        } finally {
-                            try { client.close(); } catch (IOException ignored) {}
-                        }
-                    }).start();
-                }
+    public void start(int port) throws IOException {
+        try (ServerSocket server = new ServerSocket(port)) {
+            System.out.println("Server started");
+
+            while (true) {
+                Socket client = server.accept();
+
+                new Thread(() -> {
+                    try {
+                        System.out.println("Cliente conectado: " + client.getInetAddress());
+                        handle(client);
+                    } catch (IOException e) {
+                        System.out.println("Erro de Runtime no ConnectionService: " + e.getMessage());
+                        throw new RuntimeException(e);
+                    } finally {
+                        try { client.close(); } catch (IOException ignored) {}
+                    }
+                }).start();
             }
-        } catch (IOException e) {
-            System.out.println("Erro ao conectar ao servidor: " + e.getMessage());
-            throw new IOException(e);
         }
+    }
+
+    public void handle(Socket client) throws IOException, RuntimeException {
+        try (
+                BufferedReader input = new BufferedReader(
+                        new InputStreamReader(client.getInputStream()));
+                OutputStream output = client.getOutputStream()
+                ){
+            String request = input.readLine();
+            if (request == null || request.isBlank()){
+                sendError(output, 400);
+                return;
+            }
+
+            String header;
+            while ((header = input.readLine()) != null && !header.isBlank()) {
+                System.out.println("Header: " + header);
+            }
+
+            String[] parts = request.split(" ");
+            if (parts.length != 3) {
+                sendError(output, 400);
+                return;
+            }
+
+            String method = parts[0];
+            String version = parts[2];
+            System.out.println("Requisição: " + method + " / " + version);
+
+            if (!method.equals("GET")) {
+                System.out.println("Método HTTP não suportado: " + method);
+                sendError(output, 400);
+                System.out.println(">> Enviando erro: 400 HTTP Bad Request");
+                client.close();
+                System.out.println("Cliente desconectado!!!");
+                return;
+            }
+
+            if (!version.equals("HTTP/1.1")) {
+                System.out.println("Versão HTTP não suportada: " + version);
+                sendError(output, 505);
+                System.out.println(">> Enviando erro: 505 HTTP Version Not Supported");
+                client.close();
+                System.out.println("Cliente desconectado!!!");
+                return;
+            }
+
+            String path = request.split(" ")[1];
+
+            if (path.equals("/")) {
+                path = "/index.html";
+            }
+            if (path.endsWith("/")) {
+                path += "index.html";
+            }
+
+            int statusCode = 200;
+            byte[] loaded;
+            try{
+                if (path.endsWith("/index.html")) {
+                    postService.initRootFolder();
+                    File dir = new File(rootFolder +  path).getParentFile();
+                    postService.createIndexFile(dir);
+                }
+                loaded = loadController.load(path, statusCode);
+            } catch (Exception e){
+                sendError(output, 404);
+                return;
+            }
+
+            String statusMessage = validationService.statusText(statusCode);
+            String mimeType = validationService.getMimeType(path);
+
+            String headers =
+                    "HTTP/1.1 " + statusCode + " " + statusMessage + "\r\n" +
+                            "Content-Type: " + mimeType + "\r\n" +
+                            "Content-Length: " + loaded.length + "\r\n" +
+                            "Connection: close\r\n" +
+                            "\r\n";
+
+            output.write(headers.getBytes());
+            output.write(loaded);
+            output.flush();
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public void sendError(OutputStream output, int statusCode) throws Exception {
+        byte[] body = loadController.load( statusCode + ".html", statusCode);
+        String statusMessage = validationService.statusText(statusCode);
+
+        String headers =
+                "HTTP/1.1 " + statusCode + " " + statusMessage + "\r\n" +
+                        "Content-Type: text/html\r\n" +
+                        "Content-Length: " + body.length + "\r\n" +
+                        "Connection: close\r\n\r\n";
+
+        System.out.println(headers);
+
+        output.write(headers.getBytes());
+        output.write(body);
+        output.flush();
     }
 }

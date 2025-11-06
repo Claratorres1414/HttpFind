@@ -92,11 +92,25 @@ public class PostService {
 
         <header><h1>HttpFind</h1></header>
         <main>
+            <button onclick="goBack()">⬅ Voltar</button>
             <p>SEJA BEM-VINDO AO MEU SERVIDOR!!!</p>
             <div id="file-list">Carregando...</div>
         </main>
 
         <script>
+        function goBack() {
+            const url = new URL(window.location.href);
+            let path = url.pathname;
+        
+            let parts = path.split("/").filter(p => p.length > 0);
+            parts.pop();
+        
+            let backPath = "/" + parts.join("/") + "/";
+            if (backPath === "//") backPath = "/";
+        
+            window.location.href = backPath;
+        }
+        
         async function updateList() {
             const res = await fetch("/files?dir=%s");
             const html = await res.text();

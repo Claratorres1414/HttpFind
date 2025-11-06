@@ -131,17 +131,26 @@ public class PostService {
         StringBuilder response = new StringBuilder("<ul>");
         if (files != null) {
             for (File file : files) {
+                String fileName = file.getName();
+                String encodedName;
+
+                try {
+                    encodedName = new java.net.URI(null, null, fileName, null).toASCIIString();
+                } catch (Exception e) {
+                    encodedName = fileName; // fallback
+                }
+
                 if (file.isDirectory()) {
                     response.append("<li>[DIR] <a href=\"")
-                            .append(file.getName())
+                            .append(encodedName)
                             .append("/\">")
-                            .append(file.getName())
+                            .append(fileName)
                             .append("</a></li>");
                 } else {
                     response.append("<li><a href=\"")
-                            .append(file.getName())
+                            .append(encodedName)
                             .append("\">")
-                            .append(file.getName())
+                            .append(fileName)
                             .append("</a></li>");
                 }
             }

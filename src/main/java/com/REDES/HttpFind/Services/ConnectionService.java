@@ -7,6 +7,8 @@ import com.REDES.HttpFind.Controllers.PostController;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 public class ConnectionService {
 
@@ -97,7 +99,8 @@ public class ConnectionService {
                 return;
             }
 
-            String path = request.split(" ")[1];
+            String codedPath = request.split(" ")[1];
+            String path = URLDecoder.decode(codedPath, StandardCharsets.UTF_8);
 
             if (path.startsWith("/files")) {
                 String responseBody = postService.handleFilesRequest(path);

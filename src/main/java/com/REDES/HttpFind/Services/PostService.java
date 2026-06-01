@@ -3,7 +3,6 @@ package com.REDES.HttpFind.Services;
 import com.REDES.HttpFind.Controllers.LogController;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
 
@@ -11,7 +10,7 @@ public class PostService {
     private final File rootFolder = new File("wwwroot");
     private final LogController logController = new LogController();
 
-    public File initRootFolder() throws IOException {
+    public File initRootFolder() {
         if (!rootFolder.exists()) {
             System.out.println("Criando wwwroot...");
             rootFolder.mkdirs();
@@ -126,7 +125,7 @@ public class PostService {
                 try {
                     encodedName = new java.net.URI(null, null, fileName, null).toASCIIString();
                 } catch (Exception e) {
-                    encodedName = fileName; // fallback
+                    encodedName = fileName;
                 }
 
                 if (file.isDirectory()) {

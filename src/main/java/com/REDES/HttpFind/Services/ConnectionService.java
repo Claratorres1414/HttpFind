@@ -132,12 +132,26 @@ public class ConnectionService {
                 return;
             }
 
+            if(path.endsWith("/")) {
+                File dir = new File(rootFolder + path);
+                File index = new File(dir, "index.html");
 
-            if (path.equals("/")) {
-                path = "/index.html";
-            }
-            if (path.endsWith("/")) {
-                path += "index.html";
+                if (index.exists()) {
+                    path += "index.html";
+                } else  {
+                    String responseBody = postService.createIndexPage(dir);
+
+                    String headers = "HTTP/1.1 200 OK\r\n" +
+                            "Content-Type: text/html\r\n" +
+                            "Content-Length: " + responseBody.getBytes().length + "\r\n" +
+                            "\r\n";
+
+                    output.write(headers.getBytes());
+                    output.write(responseBody.getBytes());
+                    output.flush();
+
+                    return;
+                }
             }
 
             int statusCode = 200;

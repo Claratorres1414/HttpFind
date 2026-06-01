@@ -17,24 +17,13 @@ public class PostService {
             rootFolder.mkdirs();
         }
 
-        createIndexFile(rootFolder);
+        createIndexPage(rootFolder);
 
         return rootFolder;
     }
 
-    public File createIndexFile(File folder){
-        File indexFile = new File(folder, "index.html");
-
-        if (!indexFile.exists()) {
-            System.out.println("Criando index: " + indexFile.getAbsolutePath());
-            try(FileWriter fw = new FileWriter(indexFile)) {
-                fw.write(getIndexTemplate(folder));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        return indexFile;
+    public String createIndexPage(File folder){
+        return getIndexTemplate(folder);
     }
 
     private String getIndexTemplate(File folder) {

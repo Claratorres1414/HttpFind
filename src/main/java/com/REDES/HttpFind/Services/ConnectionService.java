@@ -146,7 +146,7 @@ public class ConnectionService {
                 if (path.endsWith("/index.html")) {
                     postService.initRootFolder();
                     File dir = new File(rootFolder +  path).getParentFile();
-                    postService.createIndexFile(dir);
+                    postService.createIndexPage(dir);
                 }
                 loaded = loadController.load(path, statusCode);
             } catch (Exception e){
